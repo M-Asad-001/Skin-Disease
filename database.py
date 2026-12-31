@@ -6,7 +6,7 @@ from datetime import datetime
 from contextlib import contextmanager
 import os
 
-DATABASE_NAME = 'dermascan.db'
+DATABASE_NAME = '/tmp/dermascan.db' if os.environ.get('VERCEL') else 'dermascan.db'
 _db_initialized = False
 
 def hash_password(password):

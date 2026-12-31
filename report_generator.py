@@ -102,13 +102,14 @@ def _create_heatmaps(image_url, pure_path, comp_path):
 
 def generate_report(prediction_data, user_info=None):
     """Generate PDF report with Probability Distribution, Detailed Metrics, Pure Heatmap, and Comparison View."""
+    reports_dir = "/tmp/reports" if os.environ.get("VERCEL") else "static/reports"
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
-    filename = f"static/reports/DermaScan_Report_{timestamp}.pdf"
-    os.makedirs("static/reports", exist_ok=True)
+    filename = os.path.join(reports_dir, f"DermaScan_Report_{timestamp}.pdf")
+    os.makedirs(reports_dir, exist_ok=True)
 
-    prob_chart_path = f"static/reports/_prob_{timestamp}.png"
-    pure_heatmap_path = f"static/reports/_pure_{timestamp}.png"
-    comp_heatmap_path = f"static/reports/_comp_{timestamp}.png"
+    prob_chart_path = os.path.join(reports_dir, f"_prob_{timestamp}.png")
+    pure_heatmap_path = os.path.join(reports_dir, f"_pure_{timestamp}.png")
+    comp_heatmap_path = os.path.join(reports_dir, f"_comp_{timestamp}.png")
 
     top5 = prediction_data.get('top5_predictions') or []
     confidence = float(prediction_data.get('confidence', 0))

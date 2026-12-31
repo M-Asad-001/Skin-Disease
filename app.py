@@ -11,12 +11,14 @@ logger = logging.getLogger(__name__)
 app = Flask(__name__)
 app.secret_key = os.environ.get('SECRET_KEY', 'dermascan_secret_key_2024')
 app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024
-app.config['UPLOAD_FOLDER'] = 'static/uploads'
+IS_VERCEL = bool(os.environ.get('VERCEL'))
+app.config['UPLOAD_FOLDER'] = '/tmp/uploads' if IS_VERCEL else 'static/uploads'
+app.config['REPORTS_FOLDER'] = '/tmp/reports' if IS_VERCEL else 'static/reports'
 app.config['ALLOWED_EXTENSIONS'] = {'png', 'jpg', 'jpeg', 'webp'}
 
 # Create directories
 os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
-os.makedirs("static/reports", exist_ok=True)
+os.makedirs(app.config['REPORTS_FOLDER'], exist_ok=True)
 
 # Initialize database (disable double init warning)
 from database import init_db
