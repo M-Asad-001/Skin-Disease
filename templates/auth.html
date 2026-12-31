@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DermaScan | {{ 'Sign Up' if mode == 'signup' else 'Sign In' }}</title>
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🩺</text></svg>">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --mint: #E8F7F2;
+      --mint-2: #C2EAD9;
+      --mint-3: #8DD4B8;
+      --mint-4: #3DAF87;
+      --mint-5: #1F8C68;
+      --mint-6: #0F6347;
+      --cream: #FAFAF7;
+      --text-dark: #1A2420;
+      --text-mid: #3D5249;
+      --text-light: #6B867C;
+    }
+
+    .auth-switch,
+    .auth-switch * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    .auth-switch {
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, var(--mint) 0%, var(--mint-2) 48%, var(--cream) 100%);
+      min-height: 100vh;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      position: relative;
+    }
+
+    .back-home {
+      position: fixed;
+      top: 18px;
+      left: 22px;
+      z-index: 20;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: 50px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(31, 140, 104, 0.18);
+      color: var(--text-dark);
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+      box-shadow: 0 4px 16px rgba(15, 99, 71, 0.1);
+      transition: all 0.2s;
+    }
+
+    .back-home:hover {
+      background: var(--mint-5);
+      color: #fff;
+      transform: translateY(-1px);
+    }
+
+    .container {
+      position: relative;
+      width: 100%;
+      max-width: 900px;
+      height: 580px;
+      background: #ffffff;
+      border-radius: 24px;
+      box-shadow: 0 25px 50px rgba(15, 99, 71, 0.18);
+      overflow: hidden;
+      border: 1px solid rgba(31, 140, 104, 0.12);
+    }
+
+    .forms-container {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 0;
+    }
+
+    .signin-signup {
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      left: 75%;
+      width: 50%;
+      transition: 1s 0.7s ease-in-out;
+      display: grid;
+      grid-template-columns: 1fr;
+      z-index: 5;
+    }
+
+    form {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      padding: 0 4rem;
+      transition: all 0.2s 0.7s;
+      overflow: hidden;
+      grid-column: 1 / 2;
+      grid-row: 1 / 2;
+    }
+
+    form.sign-up-form {
+      opacity: 0;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    form.sign-in-form {
+      z-index: 2;
+      pointer-events: all;
+    }
+
+    .title {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.15rem;
+      color: var(--text-dark);
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+
+    .form-msg {
+      width: 100%;
+      max-width: 380px;
+      font-size: 0.84rem;
+      border-radius: 14px;
+      margin-bottom: 6px;
+      text-align: center;
+      display: none;
+      padding: 9px 14px;
+    }
+
+    .form-msg.error {
+      display: block;
+      background: #FEF2F0;
+      color: #D93C1E;
+      border: 1px solid rgba(217, 60, 30, 0.2);
+    }
+
+    .form-msg.success {
+      display: block;
+      background: var(--mint);
+      color: var(--mint-6);
+      border: 1px solid var(--mint-3);
+    }
+
+    .input-field {
+      max-width: 380px;
+      width: 100%;
+      background-color: var(--cream);
+      border: 1px solid rgba(31, 140, 104, 0.14);
+      margin: 7px 0;
+      height: 50px;
+      border-radius: 50px;
+      display: grid;
+      grid-template-columns: 16% 84%;
+      padding: 0 0.4rem;
+      position: relative;
+      transition: 0.3s;
+    }
+
+    .input-field:focus-within {
+      background-color: #ffffff;
+      border-color: var(--mint-5);
+      box-shadow: 0 0 0 2px rgba(31, 140, 104, 0.22);
+    }
+
+    .input-field i {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-style: normal;
+      color: var(--text-light);
+      transition: 0.3s;
+    }
+
+    .input-field:focus-within i {
+      color: var(--mint-5);
+    }
+
+    .input-field input {
+      background: none;
+      outline: none;
+      border: none;
+      line-height: 1;
+      font-family: inherit;
+      font-weight: 500;
+      font-size: 0.96rem;
+      color: var(--text-dark);
+      width: 100%;
+      padding-right: 14px;
+    }
+
+    .input-field input::placeholder {
+      color: #93A8A0;
+      font-weight: 400;
+    }
+
+    .btn {
+      width: 160px;
+      background: linear-gradient(135deg, var(--mint-5) 0%, var(--mint-6) 100%);
+      border: none;
+      outline: none;
+      height: 46px;
+      border-radius: 46px;
+      color: #fff;
+      text-transform: uppercase;
+      font-family: inherit;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      margin: 10px 0;
+      cursor: pointer;
+      transition: 0.35s;
+      font-size: 0.88rem;
+    }
+
+    .btn:hover {
+      background: linear-gradient(135deg, var(--mint-6) 0%, #094933 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(31, 140, 104, 0.35);
+    }
+
+    .btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .panels-container {
+      position: absolute;
+      height: 100%;
+      width: 100%;
+      top: 0;
+      left: 0;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .panel {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: space-around;
+      text-align: center;
+      z-index: 6;
+    }
+
+    .left-panel {
+      pointer-events: all;
+      padding: 3rem 17% 2rem 12%;
+    }
+
+    .right-panel {
+      pointer-events: none;
+      padding: 3rem 12% 2rem 17%;
+    }
+
+    .panel .content {
+      color: #fff;
+      transition: transform 0.9s ease-in-out;
+      transition-delay: 0.6s;
+    }
+
+    .panel h3 {
+      font-family: 'Playfair Display', serif;
+      font-weight: 700;
+      line-height: 1.15;
+      font-size: 1.75rem;
+      margin-bottom: 10px;
+    }
+
+    .panel p {
+      font-size: 0.94rem;
+      padding: 0.6rem 0 1.1rem;
+      color: rgba(255, 255, 255, 0.9);
+      line-height: 1.6;
+    }
+
+    .btn.transparent {
+      margin: 0;
+      background: none;
+      border: 2px solid #fff;
+      width: 138px;
+      height: 42px;
+      font-weight: 600;
+      font-size: 0.82rem;
+    }
+
+    .btn.transparent:hover {
+      background: rgba(255, 255, 255, 0.14);
+      transform: translateY(-2px);
+      box-shadow: none;
+    }
+
+    .right-panel .content {
+      transform: translateX(800px);
+    }
+
+    .container.sign-up-mode:before {
+      transform: translate(100%, -50%);
+      right: 52%;
+    }
+
+    .container.sign-up-mode .left-panel .content {
+      transform: translateX(-800px);
+    }
+
+    .container.sign-up-mode .signin-signup {
+      left: 25%;
+    }
+
+    .container.sign-up-mode form.sign-up-form {
+      opacity: 1;
+      z-index: 2;
+      pointer-events: all;
+    }
+
+    .container.sign-up-mode form.sign-in-form {
+      opacity: 0;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .container.sign-up-mode .right-panel .content {
+      transform: translateX(0%);
+    }
+
+    .container.sign-up-mode .left-panel {
+      pointer-events: none;
+    }
+
+    .container.sign-up-mode .right-panel {
+      pointer-events: all;
+    }
+
+    .container:before {
+      content: "";
+      position: absolute;
+      height: 2000px;
+      width: 2000px;
+      top: -10%;
+      right: 48%;
+      transform: translateY(-50%);
+      background: linear-gradient(-45deg, var(--mint-5) 0%, var(--mint-6) 100%);
+      transition: 1.8s ease-in-out;
+      border-radius: 50%;
+      z-index: 6;
+    }
+
+    .social-text {
+      padding: 0.5rem 0;
+      font-size: 0.85rem;
+      color: var(--text-light);
+    }
+
+    .social-media {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .social-icon {
+      height: 42px;
+      width: 42px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border: 1px solid rgba(31, 140, 104, 0.2);
+      border-radius: 50%;
+      color: var(--mint-5);
+      font-size: 1.1rem;
+      transition: 0.3s;
+      cursor: pointer;
+      background: var(--cream);
+      text-decoration: none;
+    }
+
+    .social-icon:hover {
+      border-color: var(--mint-5);
+      background: var(--mint);
+      transform: translateY(-3px);
+      box-shadow: 0 5px 15px rgba(15, 99, 71, 0.12);
+    }
+
+    @media (max-width: 870px) {
+      .container {
+        min-height: 820px;
+        height: auto;
+      }
+
+      .signin-signup {
+        width: 100%;
+        top: 95%;
+        transform: translate(-50%, -100%);
+        transition: 1s 0.8s ease-in-out;
+      }
+
+      .signin-signup,
+      .container.sign-up-mode .signin-signup {
+        left: 50%;
+      }
+
+      .panels-container {
+        grid-template-columns: 1fr;
+        grid-template-rows: 1fr 2fr 1fr;
+      }
+
+      .panel {
+        flex-direction: row;
+        justify-content: space-around;
+        align-items: center;
+        padding: 2rem 8%;
+        grid-column: 1 / 2;
+      }
+
+      .right-panel {
+        grid-row: 3 / 4;
+      }
+
+      .left-panel {
+        grid-row: 1 / 2;
+      }
+
+      .panel .content {
+        padding-right: 10%;
+        transition: transform 0.9s ease-in-out;
+        transition-delay: 0.8s;
+      }
+
+      .panel h3 {
+        font-size: 1.25rem;
+      }
+
+      .panel p {
+        font-size: 0.78rem;
+        padding: 0.4rem 0;
+      }
+
+      .btn.transparent {
+        width: 110px;
+        height: 36px;
+        font-size: 0.72rem;
+      }
+
+      .container:before {
+        width: 1500px;
+        height: 1500px;
+        transform: translateX(-50%);
+        left: 30%;
+        bottom: 68%;
+        right: initial;
+        top: initial;
+        transition: 2s ease-in-out;
+      }
+
+      .container.sign-up-mode:before {
+        transform: translate(-50%, 100%);
+        bottom: 32%;
+        right: initial;
+      }
+
+      .container.sign-up-mode .left-panel .content {
+        transform: translateY(-300px);
+      }
+
+      .container.sign-up-mode .right-panel .content {
+        transform: translateY(0px);
+      }
+
+      .right-panel .content {
+        transform: translateY(300px);
+      }
+
+      .container.sign-up-mode .signin-signup {
+        top: 5%;
+        transform: translate(-50%, 0);
+      }
+    }
+
+    @media (max-width: 570px) {
+      form {
+        padding: 0 1.5rem;
+      }
+
+      .panel .content {
+        padding: 0.5rem 1rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="auth-switch">
+    <a href="/" class="back-home">← Home</a>
+
+    <div id="authContainer" class="container {{ 'sign-up-mode' if mode == 'signup' else '' }}">
+      <div class="forms-container">
+        <div class="signin-signup">
+
+          <!-- SIGN IN FORM -->
+          <form class="sign-in-form" id="loginForm">
+            <h2 class="title">Sign in</h2>
+            <div id="loginMessage" class="form-msg"></div>
+            <div class="input-field">
+              <i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></i>
+              <input type="text" id="loginUsername" required placeholder="Username or Email">
+            </div>
+            <div class="input-field">
+              <i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></i>
+              <input type="password" id="loginPassword" required placeholder="Password">
+            </div>
+            <button type="submit" class="btn solid" id="loginSubmit">Login</button>
+            <p class="social-text">DermaScan AI · Skin Disease Screening</p>
+            <div class="social-media">
+              <span class="social-icon" title="AI Powered"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span>
+              <span class="social-icon" title="31 Conditions"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+              <span class="social-icon" title="PDF Reports"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span>
+              <span class="social-icon" title="Private & Secure"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+            </div>
+          </form>
+
+          <!-- SIGN UP FORM -->
+          <form class="sign-up-form" id="signupForm">
+            <h2 class="title">Sign up</h2>
+            <div id="signupMessage" class="form-msg"></div>
+            <div class="input-field">
+              <i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M15 8h2"/><path d="M15 12h2"/><path d="M7 16h10"/></svg></i>
+              <input type="text" id="signupFullName" placeholder="Full Name">
+            </div>
+            <div class="input-field">
+              <i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></i>
+              <input type="text" id="signupUsername" required placeholder="Username">
+            </div>
+            <div class="input-field">
+              <i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></i>
+              <input type="email" id="signupEmail" required placeholder="Email">
+            </div>
+            <div class="input-field">
+              <i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></i>
+              <input type="password" id="signupPassword" required placeholder="Password">
+            </div>
+            <button type="submit" class="btn" id="signupSubmit">Sign up</button>
+            <p class="social-text">Free account · Instant access to AI screening</p>
+          </form>
+
+        </div>
+      </div>
+
+      <div class="panels-container">
+        <div class="panel left-panel">
+          <div class="content">
+            <h3>New here?</h3>
+            <p>
+              Join DermaScan AI today and access clinical-grade skin disease detection, PDF reports, and AI guidance!
+            </p>
+            <button type="button" class="btn transparent" id="sign-up-btn">
+              Sign up
+            </button>
+          </div>
+        </div>
+
+        <div class="panel right-panel">
+          <div class="content">
+            <h3>One of us?</h3>
+            <p>
+              Welcome back! Sign in to continue your skin health screening and view your analysis history.
+            </p>
+            <button type="button" class="btn transparent" id="sign-in-btn">
+              Sign in
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const container = document.getElementById('authContainer');
+    const signUpBtn = document.getElementById('sign-up-btn');
+    const signInBtn = document.getElementById('sign-in-btn');
+    const nextUrl = new URLSearchParams(window.location.search).get('next');
+
+    function setMode(isSignUp) {
+      container.classList.toggle('sign-up-mode', isSignUp);
+      document.title = 'DermaScan | ' + (isSignUp ? 'Sign Up' : 'Sign In');
+      const basePath = isSignUp ? '/signup' : '/login';
+      const newUrl = nextUrl ? `${basePath}?next=${encodeURIComponent(nextUrl)}` : basePath;
+      window.history.replaceState(null, '', newUrl);
+    }
+
+    signUpBtn.addEventListener('click', () => setMode(true));
+    signInBtn.addEventListener('click', () => setMode(false));
+
+    function showMessage(el, text, type) {
+      el.textContent = text;
+      el.className = `form-msg ${type}`;
+    }
+
+    // Handle Sign In
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msgEl = document.getElementById('loginMessage');
+      const btn = document.getElementById('loginSubmit');
+      btn.disabled = true;
+
+      try {
+        const response = await fetch('/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            username: document.getElementById('loginUsername').value,
+            password: document.getElementById('loginPassword').value
+          })
+        });
+        const result = await response.json();
+        if (result.success) {
+          localStorage.setItem('session_token', result.session_token);
+          localStorage.setItem('user', JSON.stringify(result.user));
+          showMessage(msgEl, '✅ Login successful! Redirecting...', 'success');
+          const safeNext = (nextUrl && nextUrl.startsWith('/') && !nextUrl.startsWith('//')) ? nextUrl : '/dashboard';
+          window.location.href = safeNext;
+        } else {
+          showMessage(msgEl, '❌ ' + (result.error || 'Login failed'), 'error');
+        }
+      } catch (error) {
+        showMessage(msgEl, '❌ Network error: ' + error.message, 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // Handle Sign Up
+    document.getElementById('signupForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msgEl = document.getElementById('signupMessage');
+      const btn = document.getElementById('signupSubmit');
+      btn.disabled = true;
+
+      try {
+        const response = await fetch('/signup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            full_name: document.getElementById('signupFullName').value,
+            username: document.getElementById('signupUsername').value,
+            email: document.getElementById('signupEmail').value,
+            password: document.getElementById('signupPassword').value
+          })
+        });
+        const result = await response.json();
+        if (result.success) {
+          showMessage(msgEl, '✅ ' + result.message + ' Please sign in.', 'success');
+          const loginMsg = document.getElementById('loginMessage');
+          showMessage(loginMsg, '✅ Account created! Sign in to continue.', 'success');
+          setTimeout(() => setMode(false), 1200);
+        } else {
+          showMessage(msgEl, '❌ ' + (result.error || 'Signup failed'), 'error');
+        }
+      } catch (error) {
+        showMessage(msgEl, '❌ Network error: ' + error.message, 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+
+</html>

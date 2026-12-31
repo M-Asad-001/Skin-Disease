@@ -1,0 +1,22 @@
+# Virtual environment & Python cache
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Large model weights (hosted on Hugging Face: asad-tatra/31-skin-disease)
+pytorch_model.bin
+*.bin
+!training_args.bin
+
+# Local database & generated user files
+*.db
+*.sqlite
+*.sqlite3
+static/uploads/*
+static/reports/*
+
+# Environment & OS files
+.env
+.DS_Store
+Thumbs.db
