@@ -113,15 +113,19 @@ def _predict_via_hf_api(image):
     if hf_token:
         headers["Authorization"] = f"Bearer {hf_token}"
 
-    resp = requests.post(HF_API_URL, headers=headers, data=img_bytes, timeout=30)
+    resp = requests.post(HF_API_URL, headers=headers, data=img_bytes, timeout=60)
     if resp.status_code == 503:
         return {"error": "Model is warming up on Hugging Face. Please retry in a few seconds."}
     if not resp.ok:
         return {"error": f"Inference API error ({resp.status_code}): {resp.text[:200]}"}
 
     results = resp.json()
-    if isinstance(results, dict) and "error" in results:
-        return {"error": results["error"]}
+    if isinstance(results, dict):
+        if "error" in results:
+            return {"error": results["error"]}
+        if "primary_diagnosis" in results and "top5_predictions" in results:
+            return results
+        return {"error": "Unexpected response from inference API"}
     if not isinstance(results, list) or not results:
         return {"error": "Unexpected response from inference API"}
 
