@@ -63,6 +63,12 @@ def health():
     }
 
 
+@flask_app.route("/gradio_api/startup-events")
+def gradio_startup_events():
+    from flask import Response
+    return Response("data: {}\n\n", status=200, mimetype="text/event-stream")
+
+
 if os.environ.get("SPACE_ID"):
     import spaces
     from gradio import Server
