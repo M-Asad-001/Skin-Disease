@@ -51,12 +51,20 @@ def health():
 
 
 def _run_hf_space():
-    """Serve the full Flask app via FastAPI + Gradio (ZeroGPU-compatible) on port 7860."""
+    """Serve the full Flask app via FastAPI + Gradio (ZeroGPU-compatible)."""
+    import socket
     import gradio as gr
     import uvicorn
     from fastapi import FastAPI
     from a2wsgi import WSGIMiddleware
 
+    try:
+        import spaces
+        gpu_decorator = spaces.GPU
+    except Exception:
+        gpu_decorator = lambda fn: fn
+
+    @gpu_decorator
     def gradio_predict(img):
         if img is None:
             return {}
@@ -76,7 +84,12 @@ def _run_hf_space():
     fastapi_app = gr.mount_gradio_app(fastapi_app, demo, path='/gradio')
     fastapi_app.mount('/', WSGIMiddleware(app))
 
-    port = int(os.environ.get('PORT', 7860))
+    port = int(os.environ.get('GRADIO_SERVER_PORT', os.environ.get('PORT', 7860)))
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        if s.connect_ex(('127.0.0.1', port)) == 0:
+            port = 7861
+            logger.info(f"Port 7860 already in use by Space proxy, binding on {port}")
+
     uvicorn.run(fastapi_app, host='0.0.0.0', port=port)
 
 
