@@ -1,6 +1,8 @@
 # app.py
-from flask import Flask
 import os
+os.environ.setdefault("GRADIO_SSR_MODE", "false")
+
+from flask import Flask
 import logging
 
 # Configure logging

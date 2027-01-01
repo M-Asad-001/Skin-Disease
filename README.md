@@ -6,6 +6,8 @@ colorTo: blue
 sdk: gradio
 app_file: app.py
 pinned: false
+env:
+  GRADIO_SSR_MODE: "false"
 ---
 
 # DermaScan AI - Skin Disease Detection System
