@@ -20,30 +20,26 @@ app.config['ALLOWED_EXTENSIONS'] = {'png', 'jpg', 'jpeg', 'webp'}
 os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
 os.makedirs(app.config['REPORTS_FOLDER'], exist_ok=True)
 
-# Initialize database (disable double init warning)
+# Initialize database
 from database import init_db
 init_db()
 
 # Load model
-from model_loader import load_model
+from model_loader import load_model, predict_image
 load_model()
 
 # Register routes
 from auth_routes import auth_bp
 from prediction_routes import prediction_bp
 from page_routes import page_bp
+from chatbot import chatbot_bp
 
 app.register_blueprint(auth_bp)
 app.register_blueprint(prediction_bp)
 app.register_blueprint(page_bp)
-
-# Add this import at the top
-from chatbot import chatbot_bp
-
-# Add this after registering other blueprints
 app.register_blueprint(chatbot_bp)
 
-# Health check for Hugging Face
+
 @app.route('/health')
 def health():
     from model_loader import get_model
@@ -53,6 +49,40 @@ def health():
         'model_loaded': model is not None
     }
 
-if __name__ == '__main__':
+
+def _run_hf_space():
+    """Serve the full Flask app via FastAPI + Gradio (ZeroGPU-compatible) on port 7860."""
+    import gradio as gr
+    import uvicorn
+    from fastapi import FastAPI
+    from a2wsgi import WSGIMiddleware
+
+    def gradio_predict(img):
+        if img is None:
+            return {}
+        res = predict_image(img)
+        if 'top5_predictions' in res:
+            return {p['label']: p['confidence'] / 100.0 for p in res['top5_predictions']}
+        return {}
+
+    demo = gr.Interface(
+        fn=gradio_predict,
+        inputs=gr.Image(type='pil'),
+        outputs=gr.Label(num_top_classes=5),
+        title='DermaScan AI',
+    )
+
+    fastapi_app = FastAPI()
+    fastapi_app = gr.mount_gradio_app(fastapi_app, demo, path='/gradio')
+    fastapi_app.mount('/', WSGIMiddleware(app))
+
     port = int(os.environ.get('PORT', 7860))
-    app.run(host='0.0.0.0', port=port)
+    uvicorn.run(fastapi_app, host='0.0.0.0', port=port)
+
+
+if __name__ == '__main__':
+    if os.environ.get('SPACE_ID') or os.environ.get('RUN_GRADIO_WRAPPER') == '1':
+        _run_hf_space()
+    else:
+        port = int(os.environ.get('PORT', 7860))
+        app.run(host='0.0.0.0', port=port)

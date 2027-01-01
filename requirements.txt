@@ -1,4 +1,11 @@
 Flask>=2.3.0
+fastapi
+uvicorn
+a2wsgi
+gradio
+spaces
+torch
+transformers
 pillow>=9.5.0
 numpy>=1.24.3
 requests>=2.31.0
