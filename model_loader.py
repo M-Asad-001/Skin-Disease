@@ -99,17 +99,116 @@ def is_model_loaded():
     return model_loaded
 
 
+def _predict_via_gradio_space(img_bytes, space_base, hf_token=""):
+    """Call a Gradio Space /predict endpoint via gradio_api/upload + gradio_api/call/predict."""
+    import json as _json
+
+    headers = {}
+    if hf_token:
+        headers["X-HF-Authorization"] = f"Bearer {hf_token}"
+
+    # 1. Upload image bytes to Gradio Space
+    up_resp = requests.post(
+        f"{space_base}/gradio_api/upload",
+        headers=headers,
+        files={"files": ("image.jpg", img_bytes, "image/jpeg")},
+        timeout=30,
+    )
+    if not up_resp.ok:
+        return {"error": f"Space upload error ({up_resp.status_code}): {up_resp.text[:200]}"}
+
+    uploaded_paths = up_resp.json()
+    if not isinstance(uploaded_paths, list) or not uploaded_paths:
+        return {"error": "Space upload returned unexpected response"}
+
+    # 2. Trigger /predict call
+    call_headers = {**headers, "Content-Type": "application/json"}
+    payload = {
+        "data": [
+            {
+                "path": uploaded_paths[0],
+                "meta": {"_type": "gradio.FileData"},
+            }
+        ]
+    }
+    call_resp = requests.post(
+        f"{space_base}/gradio_api/call/predict",
+        headers=call_headers,
+        json=payload,
+        timeout=30,
+    )
+    if not call_resp.ok:
+        return {"error": f"Space predict error ({call_resp.status_code}): {call_resp.text[:200]}"}
+
+    event_id = call_resp.json().get("event_id")
+    if not event_id:
+        return {"error": "Space did not return an event_id"}
+
+    # 3. Read SSE stream for completion event
+    sse_resp = requests.get(
+        f"{space_base}/gradio_api/call/predict/{event_id}",
+        headers=headers,
+        timeout=60,
+    )
+    if not sse_resp.ok:
+        return {"error": f"Space result error ({sse_resp.status_code}): {sse_resp.text[:200]}"}
+
+    event_type = None
+    event_data = None
+    for line in sse_resp.text.splitlines():
+        if line.startswith("event:"):
+            event_type = line.split(":", 1)[1].strip()
+        elif line.startswith("data:"):
+            event_data = line.split(":", 1)[1].strip()
+
+    if event_type == "error":
+        return {"error": f"Space inference error: {event_data}"}
+    if not event_data:
+        return {"error": "Empty response from Space"}
+
+    parsed = _json.loads(event_data)
+    if not isinstance(parsed, list) or not parsed:
+        return {"error": "Unexpected Space output format"}
+
+    label_obj = parsed[0]
+    confidences = label_obj.get("confidences") or []
+    if not confidences and label_obj.get("label"):
+        confidences = [{"label": label_obj["label"], "confidence": 1.0}]
+
+    top5_predictions = [
+        {
+            "label": item.get("label", "Unknown"),
+            "confidence": round(float(item.get("confidence", 0)) * 100, 2),
+        }
+        for item in confidences[:5]
+    ]
+    if not top5_predictions:
+        return {"error": "No predictions returned by Space"}
+
+    return {
+        "primary_diagnosis": top5_predictions[0]["label"],
+        "confidence": top5_predictions[0]["confidence"],
+        "top5_predictions": top5_predictions,
+        "num_classes": 31,
+        "predicted_class_id": 0,
+    }
+
+
 def _predict_via_hf_api(image):
-    """Run image classification via Hugging Face Inference API."""
+    """Run image classification via Gradio Space or Hugging Face Inference API."""
     if image.mode != "RGB":
         image = image.convert("RGB")
 
     buf = io.BytesIO()
     image.save(buf, format="JPEG", quality=92)
     img_bytes = buf.getvalue()
+    hf_token = os.environ.get("HF_TOKEN", "").strip()
+
+    if ".hf.space" in HF_API_URL:
+        space_base = HF_API_URL.split("/predict")[0].rstrip("/")
+        return _predict_via_gradio_space(img_bytes, space_base, hf_token)
 
     headers = {"Content-Type": "image/jpeg"}
-    hf_token = os.environ.get("HF_TOKEN", "").strip()
     if hf_token:
         headers["Authorization"] = f"Bearer {hf_token}"
 
