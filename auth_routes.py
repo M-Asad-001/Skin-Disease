@@ -1,10 +1,19 @@
 # auth_routes.py
 from flask import Blueprint, request, jsonify, render_template, redirect, url_for, make_response
+import os
 import uuid
 from datetime import datetime, timedelta
 from database import UserDB, SessionDB
 
 auth_bp = Blueprint('auth', __name__)
+
+
+def _is_https_request():
+    return (
+        request.is_secure
+        or request.headers.get('X-Forwarded-Proto', '').lower() == 'https'
+        or bool(os.environ.get('SPACE_ID'))
+    )
 
 
 def require_auth_redirect():
@@ -67,7 +76,15 @@ def login():
             'session_token': session_token,
             'message': 'Login successful!'
         }))
-        resp.set_cookie('session_token', session_token, httponly=True, samesite='Lax', max_age=7 * 24 * 3600)
+        is_https = _is_https_request()
+        resp.set_cookie(
+            'session_token',
+            session_token,
+            httponly=True,
+            samesite='None' if is_https else 'Lax',
+            secure=is_https,
+            max_age=7 * 24 * 3600,
+        )
         return resp
     
     return jsonify({'error': 'Invalid username/email or password'}), 401
@@ -80,8 +97,9 @@ def logout():
     if session_token:
         SessionDB.delete_session(session_token)
     
+    is_https = _is_https_request()
     resp = make_response(jsonify({'success': True, 'message': 'Logged out successfully'}))
-    resp.delete_cookie('session_token')
+    resp.delete_cookie('session_token', samesite='None' if is_https else 'Lax', secure=is_https)
     return resp
 
 @auth_bp.route('/check-auth', methods=['POST'])
